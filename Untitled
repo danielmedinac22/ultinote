@@ -1,0 +1,177 @@
+> # Second Brain Web App - Project Brief
+
+  ## Objetivo
+  Crear una aplicación web que funcione como un "Second Brain" personal con 
+capacidades de chat AI integrado.
+
+  ## Funcionalidades Core
+
+  ### 1. Repositorio de Notas
+  - **Estructura de carpetas predefinida**:
+    - `inbox/` - Captura rápida sin organizar
+    - `notes/` - Conocimiento evergreen (permanente)
+    - `meetings/` - Notas y transcripciones de reuniones
+    - `decisions/` - Log de decisiones con contexto
+    - `thinking/` - Exploración de problemas
+    - `sources/` - Referencias externas (libros, artículos)
+    - `outputs/` - Contenido publicado (PRDs, análisis)
+    - `prompts/` - Prompts reutilizables para AI
+    - `projects/` - Espacios de trabajo por proyecto
+
+  - **Operaciones de archivos**:
+    - Subir archivos markdown existentes (drag & drop)
+    - Crear nuevas notas desde la interfaz
+    - Editor markdown con preview en tiempo real
+    - Búsqueda full-text en todo el contenido
+    - Filtrar por carpeta, fecha, tags
+
+  ### 2. Interfaz de Chat con Contexto
+  - **Selector de contexto** para el chat:
+    - "Todas las notas" - usa todo el repositorio
+    - "Solo meetings" - solo transcripciones de reuniones
+    - "Solo notes" - solo conocimiento evergreen
+    - "Solo outputs" - solo documentos publicados
+    - "Carpeta específica" - selección manual
+    - "Archivo(s) específico(s)" - selección múltiple
+
+  - **Capacidades del chat**:
+    - Responder preguntas basadas en el contexto seleccionado
+    - Buscar información específica en las notas
+    - Sintetizar información de múltiples fuentes
+    - Sugerir conexiones entre notas
+
+  ### 3. Acciones de Output desde el Chat
+  El usuario puede solicitar que el output del chat sea:
+  - **Crear archivo nuevo**: "Crea un PRD en outputs/ basado en esta discusión"
+  - **Editar archivo existente**: "Agrega esto al decision-log.md"
+  - **Mover a carpeta**: "Procesa este item del inbox y muévelo a notes/"
+  - **Extraer y guardar**: "Extrae los action items de esta reunión y guárdalos"
+
+  ### 4. Metadata y Organización
+  - Fechas automáticas en formato ISO (YYYY-MM-DD)
+  - Tags opcionales por archivo
+  - Linking entre notas (estilo wiki [[nota]])
+  - Vista de grafo de conexiones (opcional)
+
+  ## Stack Técnico Sugerido
+
+  ### Frontend
+  - Next.js 14+ con App Router
+  - TypeScript
+  - Tailwind CSS para estilos
+  - MDX o react-markdown para renderizado
+  - Zustand o Context para estado
+  - Monaco Editor o CodeMirror para edición
+
+  ### Backend
+  - Next.js API Routes o tRPC
+  - PostgreSQL con Prisma para metadata
+  - Vector database (Pinecone/Supabase pgvector) para embeddings
+  - Almacenamiento de archivos: S3 o sistema de archivos local
+
+  ### AI Integration
+  - Anthropic Claude API para el chat
+  - Embeddings para búsqueda semántica
+  - RAG (Retrieval Augmented Generation) para contexto
+
+  ## Modelo de Datos Simplificado
+
+  ```typescript
+  interface Note {
+    id: string;
+    title: string;
+    content: string; // markdown
+    folder: 'inbox' | 'notes' | 'meetings' | 'decisions' |
+            'thinking' | 'sources' | 'outputs' | 'prompts' | 'projects';
+    tags: string[];
+    createdAt: Date;
+    updatedAt: Date;
+    embedding?: number[]; // para búsqueda semántica
+  }
+
+  interface ChatMessage {
+    id: string;
+    role: 'user' | 'assistant';
+    content: string;
+    context: {
+      type: 'all' | 'folder' | 'files';
+      folders?: string[];
+      fileIds?: string[];
+    };
+    outputAction?: {
+      type: 'create' | 'edit' | 'move';
+      targetPath: string;
+      content: string;
+    };
+    createdAt: Date;
+  }
+
+  Flujos de Usuario Principales
+
+  Flujo 1: Captura Rápida
+
+  1. Usuario abre app → Click "Nueva nota rápida"
+  2. Escribe contenido → Se guarda automáticamente en inbox/
+  3. Después procesa: mueve a carpeta correcta o elimina
+
+  Flujo 2: Consulta con Contexto
+
+  1. Usuario selecciona contexto: "Solo meetings del último mes"
+  2. Pregunta: "¿Cuáles fueron las decisiones principales sobre Multicuenta?"
+  3. AI responde con referencias a las notas relevantes
+  4. Usuario pide: "Crea un resumen en outputs/"
+  5. App genera archivo y lo guarda
+
+  Flujo 3: Procesar Reunión
+
+  1. Usuario sube transcripción de reunión a meetings/
+  2. En chat selecciona esa reunión como contexto
+  3. Pide: "Extrae action items y decisiones"
+  4. Confirma: "Agrega las decisiones al decision-log.md"
+  5. App edita el archivo automáticamente
+
+  Consideraciones de UX
+
+  - Mobile-first: Captura rápida desde el teléfono
+  - Keyboard shortcuts: Usuarios power-user
+  - Autosave: Nunca perder contenido
+  - Offline support: PWA con sync posterior
+  - Dark mode: Esencial para lectura prolongada
+
+  Fases de Desarrollo
+
+  Fase 1: MVP (Core)
+
+  - Estructura de carpetas y navegación
+  - CRUD de notas markdown
+  - Editor básico con preview
+  - Búsqueda full-text simple
+
+  Fase 2: Chat Integration
+
+  - Integración Claude API
+  - Selector de contexto
+  - RAG básico con embeddings
+  - Respuestas con referencias
+
+  Fase 3: Output Actions
+
+  - Crear archivos desde chat
+  - Editar archivos existentes
+  - Mover entre carpetas
+  - Historial de cambios
+
+  Fase 4: Polish
+
+  - Vista de grafo
+  - Import/export masivo
+  - Sync con Obsidian (opcional)
+  - Mobile app (PWA)
+
+  Notas de Migración
+
+  El contenido actual está en:
+  - 77 archivos markdown
+  - Estructura de carpetas ya definida
+  - Convenciones de nombrado establecidas
+  - Todo el contenido es plain text (fácil de migrar) 
